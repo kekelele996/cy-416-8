@@ -74,6 +74,10 @@ export async function checkInBooking(bookingId: string): Promise<Booking[]> {
   return updateBooking(bookingId, { checked_in: true, status: BookingStatus.ONGOING });
 }
 
+export async function rateBooking(bookingId: string, rating: number, review?: string): Promise<Booking[]> {
+  return updateBooking(bookingId, { rating, review, reviewed_at: new Date().toISOString() });
+}
+
 export async function getLatestConflictCache(): Promise<{ checkedAt?: string; roomId?: string; conflictIds: string[] }> {
   return getConflictCache({ conflictIds: [] });
 }

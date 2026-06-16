@@ -18,6 +18,8 @@ export const FORM_MESSAGES = {
   startBeforeEnd: '结束时间必须晚于开始时间',
   roomUnavailable: '该会议室当前状态不允许预约',
   duplicatedRoomName: '会议室名称已存在',
+  ratingRequired: '请选择评分',
+  reviewTooShort: '评价内容至少 5 个字',
 };
 
 export const STORAGE_MESSAGES = {
@@ -45,4 +47,15 @@ export const BOOKING_STATUS_MESSAGES: Record<BookingStatus, string> = {
   [BookingStatus.ONGOING]: '会议进行中，可签到',
   [BookingStatus.ENDED]: '会议已结束，仅供回顾',
   [BookingStatus.CANCELLED]: '会议已取消，不占用会议室',
+};
+
+export const REVIEW_MESSAGES = {
+  submitSuccess: '评价提交成功，感谢您的反馈',
+  alreadyReviewed: '您已评价过此次会议',
+  notEnded: '会议结束后才能评价',
+  ratingPlaceholder: '请为本次会议室体验打分',
+  reviewPlaceholder: '分享您的使用体验，帮助其他人选择会议室',
+  noReviews: '暂无评价',
+  reviewsCount: '条评价',
+  averageRating: '平均评分',
 };

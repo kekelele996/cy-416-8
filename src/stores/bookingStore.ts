@@ -5,10 +5,11 @@ import {
   createBooking,
   getBookings,
   getLatestConflictCache,
+  rateBooking,
   updateBooking,
 } from '@/api/bookingApi';
 import { BOOKING_MUTABLE_STATUSES, BookingStatus } from '@/constants/booking';
-import { CONFLICT_MESSAGES } from '@/constants/messages';
+import { CONFLICT_MESSAGES, REVIEW_MESSAGES } from '@/constants/messages';
 import type { Booking, BookingDraft } from '@/models/booking';
 import { formatBookingStatus } from '@/utils/formatters';
 import { roomflowMessage } from '@/utils/message';
@@ -30,6 +31,7 @@ interface BookingState {
   cancel: (bookingId: string) => Promise<void>;
   checkIn: (bookingId: string) => Promise<void>;
   edit: (bookingId: string, patch: Partial<Booking>) => Promise<void>;
+  rate: (bookingId: string, rating: number, review?: string) => Promise<boolean>;
   findConflicts: (draft: BookingDraft) => Booking[];
 }
 
@@ -97,6 +99,24 @@ export const useBookingStore = create<BookingState>((set, get) => ({
     const bookings = await updateBooking(bookingId, patch);
     set({ bookings });
     roomflowMessage.success('会议已更新');
+  },
+  async rate(bookingId, rating, review) {
+    const target = get().bookings.find((booking) => booking.id === bookingId);
+    if (!target) {
+      return false;
+    }
+    if (target.status !== BookingStatus.ENDED) {
+      roomflowMessage.warning(REVIEW_MESSAGES.notEnded);
+      return false;
+    }
+    if (target.rating !== undefined) {
+      roomflowMessage.warning(REVIEW_MESSAGES.alreadyReviewed);
+      return false;
+    }
+    const bookings = await rateBooking(bookingId, rating, review);
+    set({ bookings });
+    roomflowMessage.success(REVIEW_MESSAGES.submitSuccess);
+    return true;
   },
   findConflicts(draft) {
     return findRoomConflicts(get().bookings, draft.room_id, {

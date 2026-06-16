@@ -1,5 +1,5 @@
 import { FilterOutlined } from '@ant-design/icons';
-import { Button, Drawer, Select, Space, Typography } from 'antd';
+import { Button, Drawer, Rate, Select, Space, Typography } from 'antd';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { EquipmentTag } from '@/components/common/EquipmentTag';
@@ -9,7 +9,7 @@ import { EQUIPMENT_LABELS, ROOM_CAPACITY_OPTIONS, ROOM_FLOORS, RoomEquipment, Ro
 import type { Room } from '@/models/room';
 import { useBookingStore } from '@/stores/bookingStore';
 import { useRoomStore } from '@/stores/roomStore';
-import { formatCapacity, formatEquipmentList, formatRoomStatus } from '@/utils/formatters';
+import { computeRoomRatingStats, formatCapacity, formatEquipmentList, formatRoomStatus } from '@/utils/formatters';
 
 export function Rooms() {
   const rooms = useRoomStore((state) => state.rooms);
@@ -31,6 +31,11 @@ export function Rooms() {
       return matchesFloor && matchesCapacity && matchesEquipment && matchesStatus;
     });
   }, [filters.capacityRange, filters.equipment, filters.floor, filters.status, rooms]);
+
+  const activeRatingStats = useMemo(() => {
+    if (!activeRoom) return null;
+    return computeRoomRatingStats(bookings, activeRoom.id);
+  }, [activeRoom, bookings]);
 
   return (
     <div className="page-shell">
@@ -103,6 +108,19 @@ export function Rooms() {
             <Typography.Text>容量：{formatCapacity(activeRoom.capacity)}</Typography.Text>
             <Typography.Text>状态：{formatRoomStatus(activeRoom.status)}</Typography.Text>
             <Typography.Text>开放时间：{activeRoom.open_time} - {activeRoom.close_time}</Typography.Text>
+            <div>
+              <Typography.Text>评分：</Typography.Text>
+              <Space>
+                <Rate disabled allowHalf value={activeRatingStats?.averageRating ?? 0} className="!text-sm !margin-0" />
+                {activeRatingStats?.averageRating !== null && activeRatingStats !== undefined ? (
+                  <Typography.Text type="secondary">
+                    {activeRatingStats.averageRating?.toFixed(1)} · {activeRatingStats.reviewCount}条评价
+                  </Typography.Text>
+                ) : (
+                  <Typography.Text type="secondary">暂无评价</Typography.Text>
+                )}
+              </Space>
+            </div>
             <Typography.Text>设备：{formatEquipmentList(activeRoom.equipment)}</Typography.Text>
             <Space wrap>
               {activeRoom.equipment.map((equipment) => (

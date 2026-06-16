@@ -1,10 +1,10 @@
 import { CalendarOutlined, TeamOutlined } from '@ant-design/icons';
-import { Badge, Button, Progress, Space, Tag, Typography } from 'antd';
+import { Badge, Button, Progress, Rate, Space, Tag, Typography } from 'antd';
 import { Link } from 'react-router-dom';
 import { ROOM_STATUS_CARD_HINTS, RoomStatus } from '@/constants/room';
 import type { Booking } from '@/models/booking';
 import type { Room } from '@/models/room';
-import { formatCapacity, formatRoomStatus, formatTimeRange, getRoomStatusColor } from '@/utils/formatters';
+import { computeRoomRatingStats, formatCapacity, formatRoomStatus, formatTimeRange, getRoomStatusColor } from '@/utils/formatters';
 import { isSameDay } from '@/utils/timeRange';
 import { EquipmentTag } from './EquipmentTag';
 
@@ -18,6 +18,7 @@ export function RoomStatusCard({ room, bookings, compact = false }: RoomStatusCa
   const todaysBookings = bookings.filter((booking) => booking.room_id === room.id && isSameDay(booking.start_time));
   const utilization = Math.min(100, Math.round((todaysBookings.length / 6) * 100));
   const isDisabled = room.status !== RoomStatus.AVAILABLE;
+  const ratingStats = computeRoomRatingStats(bookings, room.id);
 
   return (
     <article className="room-status-card">
@@ -36,6 +37,18 @@ export function RoomStatusCard({ room, bookings, compact = false }: RoomStatusCa
             <Typography.Text type="secondary">
               {room.floor} · <TeamOutlined /> {formatCapacity(room.capacity)}
             </Typography.Text>
+            <div className="mt-1 flex items-center gap-1">
+              <Rate disabled allowHalf value={ratingStats.averageRating ?? 0} className="!text-sm !margin-0" />
+              {ratingStats.averageRating !== null ? (
+                <Typography.Text type="secondary" className="text-xs ml-1">
+                  {ratingStats.averageRating.toFixed(1)} · {ratingStats.reviewCount}条评价
+                </Typography.Text>
+              ) : (
+                <Typography.Text type="secondary" className="text-xs ml-1">
+                  暂无评价
+                </Typography.Text>
+              )}
+            </div>
           </div>
           <Tag color={isDisabled ? 'default' : 'processing'}>{ROOM_STATUS_CARD_HINTS[room.status]}</Tag>
         </div>

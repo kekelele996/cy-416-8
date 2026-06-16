@@ -11,8 +11,11 @@ export interface Booking {
   status: BookingStatus;
   created_at: string;
   checked_in?: boolean;
+  rating?: number;
+  review?: string;
+  reviewed_at?: string;
 }
 
-export type BookingDraft = Omit<Booking, 'id' | 'status' | 'created_at' | 'checked_in'> & {
+export type BookingDraft = Omit<Booking, 'id' | 'status' | 'created_at' | 'checked_in' | 'rating' | 'review' | 'reviewed_at'> & {
   id?: string;
 };

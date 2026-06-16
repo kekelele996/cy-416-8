@@ -7,6 +7,8 @@ import {
   RoomEquipment,
   RoomStatus,
 } from '@/constants/room';
+import { REVIEW_MESSAGES } from '@/constants/messages';
+import type { Booking } from '@/models/booking';
 
 export function formatRoomStatus(status: RoomStatus): string {
   return ROOM_STATUS_LABELS[status] ?? '未知状态';
@@ -57,4 +59,38 @@ export function formatTimeRange(start: string, end: string): string {
 
 export function formatCapacity(capacity: number): string {
   return `${capacity} 人`;
+}
+
+export interface RoomRatingStats {
+  averageRating: number | null;
+  reviewCount: number;
+}
+
+export function computeRoomRatingStats(bookings: Booking[], roomId: string): RoomRatingStats {
+  const roomBookings = bookings.filter((b) => b.room_id === roomId && b.rating !== undefined);
+  if (roomBookings.length === 0) {
+    return { averageRating: null, reviewCount: 0 };
+  }
+  const total = roomBookings.reduce((sum, b) => sum + (b.rating ?? 0), 0);
+  return {
+    averageRating: Math.round((total / roomBookings.length) * 10) / 10,
+    reviewCount: roomBookings.length,
+  };
+}
+
+export function formatRating(rating: number | null, reviewCount: number): string {
+  if (rating === null || reviewCount === 0) {
+    return REVIEW_MESSAGES.noReviews;
+  }
+  return `${rating.toFixed(1)} 分 · ${reviewCount}${REVIEW_MESSAGES.reviewsCount}`;
+}
+
+export function renderStars(rating: number | null): string {
+  if (rating === null) {
+    return '☆☆☆☆☆';
+  }
+  const full = Math.floor(rating);
+  const half = rating - full >= 0.5 ? 1 : 0;
+  const empty = 5 - full - half;
+  return '★'.repeat(full) + (half ? '☆' : '').repeat(half) + '☆'.repeat(empty);
 }
